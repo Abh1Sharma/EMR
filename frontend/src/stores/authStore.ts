@@ -1,0 +1,76 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { User, AuthResponse, UserRole } from '@/types'
+import { authApi } from '@/api/auth'
+
+interface AuthState {
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  login: (email: string, password: string) => Promise<void>
+  logout: () => void
+  refreshUser: () => Promise<void>
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+
+      login: async (email: string, password: string) => {
+        try {
+          const response = await authApi.login({ email, password })
+          
+          const user: User = {
+            id: '', // Will be populated from /me endpoint
+            email,
+            displayName: response.displayName,
+            role: response.role,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+          }
+
+          set({
+            user,
+            token: response.token,
+            isAuthenticated: true,
+          })
+
+          // Fetch full user details
+          await get().refreshUser()
+        } catch (error) {
+          throw error
+        }
+      },
+
+      logout: () => {
+        set({
+          user: null,
+          token: null,
+          isAuthenticated: false,
+        })
+      },
+
+      refreshUser: async () => {
+        try {
+          const user = await authApi.me()
+          set({ user })
+        } catch (error) {
+          // If refresh fails, logout
+          get().logout()
+          throw error
+        }
+      },
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({
+        token: state.token,
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
+    }
+  )
+)

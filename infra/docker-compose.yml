@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ld-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ld_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ld_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ld_overlay}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ld_user} -d ${POSTGRES_DB:-ld_overlay}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ld-network
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ld-api
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://ld_user:ld_password@db:5432/ld_overlay}
+      JWT_SECRET: ${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_HOURS: ${JWT_EXPIRE_HOURS:-8}
+      APP_ENV: ${APP_ENV:-development}
+      API_HOST: ${API_HOST:-0.0.0.0}
+      API_PORT: ${API_PORT:-8000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../backend:/app
+    networks:
+      - ld-network
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: ld-web
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+    networks:
+      - ld-network
+    command: npm run dev
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ld-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - ld-network
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  ld-network:
+    driver: bridge
