@@ -3,7 +3,7 @@ from typing import Optional, List, Any
 from datetime import datetime
 from decimal import Decimal
 import uuid
-from .models import EncounterStatus, StripStatus, DeliveryType, Sex, UserRole
+from .models import EncounterStatus, StripStatus, DeliveryType, Sex, UserRole, PrenatalVisitType, RiskLevel, Trimester
 
 
 # Base schemas
@@ -266,3 +266,137 @@ class AuditEvent(BaseModel):
     timestamp: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# Prenatal Care Schemas
+class PrenatalVitalsCreate(BaseModel):
+    blood_pressure_systolic: Optional[int] = None
+    blood_pressure_diastolic: Optional[int] = None
+    weight: Optional[Decimal] = None
+    weight_gain: Optional[Decimal] = None
+    total_weight_gain: Optional[Decimal] = None
+    temperature: Optional[Decimal] = None
+    pulse: Optional[int] = None
+    respiratory_rate: Optional[int] = None
+    oxygen_saturation: Optional[int] = None
+
+
+class PrenatalVitals(PrenatalVitalsCreate):
+    id: uuid.UUID
+    visit_id: uuid.UUID
+    recorded_at: datetime
+
+
+class ObstetricAssessmentCreate(BaseModel):
+    fundal_height: Optional[int] = None
+    fetal_heart_rate: Optional[int] = None
+    fetal_position: Optional[str] = None
+    fetal_presentation: Optional[str] = None
+    cervical_exam: Optional[dict] = None
+    contractions: Optional[dict] = None
+    vaginal_bleeding: Optional[dict] = None
+    fluid_leakage: Optional[dict] = None
+
+
+class ObstetricAssessment(ObstetricAssessmentCreate):
+    id: uuid.UUID
+    visit_id: uuid.UUID
+    recorded_at: datetime
+
+
+class PrenatalLabsCreate(BaseModel):
+    lab_type: str
+    lab_data: Optional[dict] = None
+    results: Optional[dict] = None
+    ordered_date: Optional[datetime] = None
+    result_date: Optional[datetime] = None
+    status: str = "pending"
+
+
+class PrenatalLabs(PrenatalLabsCreate):
+    id: uuid.UUID
+    visit_id: uuid.UUID
+    created_at: datetime
+
+
+class PrenatalMedicationsCreate(BaseModel):
+    medication_name: str
+    dosage: Optional[str] = None
+    frequency: Optional[str] = None
+    start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
+    compliance: Optional[str] = None
+    side_effects: Optional[str] = None
+
+
+class PrenatalMedications(PrenatalMedicationsCreate):
+    id: uuid.UUID
+    visit_id: uuid.UUID
+    created_at: datetime
+
+
+class PrenatalVisitCreate(BaseModel):
+    patient_id: uuid.UUID
+    visit_date: datetime
+    visit_type: PrenatalVisitType
+    chief_complaint: Optional[str] = None
+    assessment_data: Optional[dict] = None
+    plan_data: Optional[dict] = None
+    risk_level: Optional[RiskLevel] = None
+    gestational_age_weeks: Optional[int] = None
+    gestational_age_days: Optional[int] = None
+    vitals: Optional[PrenatalVitalsCreate] = None
+    obstetric_assessment: Optional[ObstetricAssessmentCreate] = None
+    labs: Optional[List[PrenatalLabsCreate]] = None
+    medications: Optional[List[PrenatalMedicationsCreate]] = None
+
+
+class PrenatalVisitUpdate(BaseModel):
+    chief_complaint: Optional[str] = None
+    assessment_data: Optional[dict] = None
+    plan_data: Optional[dict] = None
+    risk_level: Optional[RiskLevel] = None
+    gestational_age_weeks: Optional[int] = None
+    gestational_age_days: Optional[int] = None
+
+
+class PrenatalVisit(PrenatalVisitCreate):
+    id: uuid.UUID
+    provider_id: uuid.UUID
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    vitals: Optional[PrenatalVitals] = None
+    obstetric_assessment: Optional[ObstetricAssessment] = None
+    labs: Optional[List[PrenatalLabs]] = None
+    medications: Optional[List[PrenatalMedications]] = None
+
+
+class PrenatalVisitSummary(BaseModel):
+    id: uuid.UUID
+    patient_id: uuid.UUID
+    visit_date: datetime
+    visit_type: PrenatalVisitType
+    chief_complaint: Optional[str] = None
+    risk_level: Optional[RiskLevel] = None
+    gestational_age_weeks: Optional[int] = None
+    gestational_age_days: Optional[int] = None
+    provider_name: Optional[str] = None
+
+
+class GestationalAgeCalculation(BaseModel):
+    lmp: datetime
+    edd: datetime
+    ega_weeks: int
+    ega_days: int
+    trimester: Trimester
+    weeks_remaining: int
+    next_visit_due: Optional[datetime] = None
+
+
+class RiskAssessment(BaseModel):
+    risk_level: RiskLevel
+    high_risk_factors: List[str]
+    risk_score: int
+    recommendations: List[str]
+    follow_up_required: bool
+    specialist_referral: bool

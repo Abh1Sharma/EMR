@@ -7,9 +7,12 @@ interface AuthState {
   user: User | null
   token: string | null
   isAuthenticated: boolean
+  selectedDepartment: string | null
   login: (email: string, password: string) => Promise<void>
   logout: () => void
   refreshUser: () => Promise<void>
+  selectDepartment: (department: string) => void
+  clearDepartment: () => void
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -18,6 +21,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isAuthenticated: false,
+      selectedDepartment: null,
 
       login: async (email: string, password: string) => {
         try {
@@ -36,6 +40,7 @@ export const useAuthStore = create<AuthState>()(
             user,
             token: response.token,
             isAuthenticated: true,
+            selectedDepartment: null, // Reset department selection on login
           })
 
           // Fetch full user details
@@ -50,6 +55,7 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           token: null,
           isAuthenticated: false,
+          selectedDepartment: null,
         })
       },
 
@@ -63,6 +69,14 @@ export const useAuthStore = create<AuthState>()(
           throw error
         }
       },
+
+      selectDepartment: (department: string) => {
+        set({ selectedDepartment: department })
+      },
+
+      clearDepartment: () => {
+        set({ selectedDepartment: null })
+      },
     }),
     {
       name: 'auth-storage',
@@ -70,6 +84,7 @@ export const useAuthStore = create<AuthState>()(
         token: state.token,
         user: state.user,
         isAuthenticated: state.isAuthenticated,
+        selectedDepartment: state.selectedDepartment,
       }),
     }
   )

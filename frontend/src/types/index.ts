@@ -178,3 +178,135 @@ export interface LoginRequest {
   email: string
   password: string
 }
+
+// Prenatal Clinic Types
+export type PrenatalVisitType = 'initial' | 'routine' | 'high_risk' | 'consultation' | 'emergency'
+export type RiskLevel = 'low' | 'moderate' | 'high'
+export type Trimester = 'first' | 'second' | 'third'
+
+export interface PrenatalVitals {
+  id?: string
+  visitId?: string
+  bloodPressureSystolic?: number
+  bloodPressureDiastolic?: number
+  weight?: number
+  weightGain?: number
+  totalWeightGain?: number
+  temperature?: number
+  pulse?: number
+  respiratoryRate?: number
+  oxygenSaturation?: number
+  recordedAt?: string
+}
+
+export interface ObstetricAssessment {
+  id?: string
+  visitId?: string
+  fundalHeight?: number
+  fetalHeartRate?: number
+  fetalPosition?: string
+  fetalPresentation?: string
+  cervicalExam?: {
+    dilation?: number
+    effacement?: number
+    station?: number
+    position?: string
+    consistency?: string
+    membranes?: string
+  }
+  contractions?: {
+    present: boolean
+    frequency?: string
+    intensity?: string
+    duration?: string
+  }
+  vaginalBleeding?: {
+    present: boolean
+    amount?: string
+    color?: string
+    duration?: string
+  }
+  fluidLeakage?: {
+    present: boolean
+    type?: string
+    amount?: string
+    color?: string
+  }
+  recordedAt?: string
+}
+
+export interface PrenatalLabs {
+  id?: string
+  visitId?: string
+  labType: string
+  labData?: any
+  results?: any
+  orderedDate?: string
+  resultDate?: string
+  status: string
+  createdAt?: string
+}
+
+export interface PrenatalMedications {
+  id?: string
+  visitId?: string
+  medicationName: string
+  dosage?: string
+  frequency?: string
+  startDate?: string
+  endDate?: string
+  compliance?: string
+  sideEffects?: string
+  createdAt?: string
+}
+
+export interface PrenatalVisit {
+  id?: string
+  patientId: string
+  visitDate: string
+  visitType: PrenatalVisitType
+  providerId?: string
+  chiefComplaint?: string
+  assessmentData?: any
+  planData?: any
+  riskLevel?: RiskLevel
+  gestationalAgeWeeks?: number
+  gestationalAgeDays?: number
+  createdAt?: string
+  updatedAt?: string
+  vitals?: PrenatalVitals
+  obstetricAssessment?: ObstetricAssessment
+  labs?: PrenatalLabs[]
+  medications?: PrenatalMedications[]
+}
+
+export interface PrenatalVisitSummary {
+  id: string
+  patientId: string
+  visitDate: string
+  visitType: PrenatalVisitType
+  chiefComplaint?: string
+  riskLevel?: RiskLevel
+  gestationalAgeWeeks?: number
+  gestationalAgeDays?: number
+  providerName?: string
+}
+
+export interface GestationalAgeCalculation {
+  lmp: string
+  edd: string
+  egaWeeks: number
+  egaDays: number
+  trimester: Trimester
+  weeksRemaining: number
+  nextVisitDue?: string
+}
+
+export interface RiskAssessment {
+  riskLevel: RiskLevel
+  highRiskFactors: string[]
+  riskScore: number
+  recommendations: string[]
+  followUpRequired: boolean
+  specialistReferral: boolean
+}

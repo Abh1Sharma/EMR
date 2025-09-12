@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .settings import settings
-from .routers import auth, board, delivery, exports
+from .routers import auth, board, delivery, prenatal
 from .db import engine
 from .models import Base
 
@@ -29,7 +29,8 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/api/auth", tags=["authentication"])
 app.include_router(board.router, prefix="/api", tags=["board"])
 app.include_router(delivery.router, prefix="/api/delivery", tags=["delivery"])
-app.include_router(exports.router, prefix="/api", tags=["exports"])
+# app.include_router(exports.router, prefix="/api", tags=["exports"])  # Temporarily disabled due to WeasyPrint dependencies
+app.include_router(prenatal.router, prefix="/api/prenatal", tags=["prenatal"])
 
 
 @app.get("/health")

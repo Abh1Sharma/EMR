@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Body
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 import uuid
@@ -26,7 +26,7 @@ router = APIRouter()
 
 @router.post("/start", response_model=DeliveryStartResponse)
 async def start_delivery(
-    delivery_request: DeliveryCreate,
+    delivery_request: DeliveryCreate = Body(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_write_access)
 ):
@@ -100,7 +100,7 @@ async def get_delivery(
 @router.patch("/{delivery_id}", response_model=DeliverySchema)
 async def update_delivery(
     delivery_id: uuid.UUID = Path(...),
-    delivery_update: DeliveryUpdate,
+    delivery_update: DeliveryUpdate = Body(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_write_access)
 ):
@@ -157,7 +157,7 @@ async def update_delivery(
 @router.post("/{delivery_id}/baby", response_model=BabySchema)
 async def upsert_baby(
     delivery_id: uuid.UUID = Path(...),
-    baby_data: BabyCreate,
+    baby_data: BabyCreate = Body(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_write_access)
 ):
